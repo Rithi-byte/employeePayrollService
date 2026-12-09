@@ -14,10 +14,26 @@ import static org.example.EmployeePayrollException.ExceptionType.*;
 
 public class EmployeePayrollDBService {
 
+    // cachePrepStmts + useServerPrepStmts => PreparedStatement cached at Driver and DB level
     private static final String JDBC_URL = getEnv("DB_URL",
-            "jdbc:mysql://localhost:3306/payroll_service?useSSL=false&allowPublicKeyRetrieval=true");
+            "jdbc:mysql://localhost:3306/payroll_service?useSSL=false&allowPublicKeyRetrieval=true"
+                    + "&cachePrepStmts=true&useServerPrepStmts=true");
     private static final String USER = getEnv("DB_USER", "root");
     private static final String PASSWORD = getEnv("DB_PASSWORD", "root");
+
+    // Singleton so the PreparedStatement is cached in the program
+    private static EmployeePayrollDBService instance;
+    private Connection cachedConnection;
+    private PreparedStatement employeeByNameStatement;
+
+    private EmployeePayrollDBService() {
+    }
+
+    public static synchronized EmployeePayrollDBService getInstance() {
+        if (instance == null)
+            instance = new EmployeePayrollDBService();
+        return instance;
+    }
 
     static String getEnv(String key, String defaultValue) {
         String value = System.getenv(key);
@@ -69,16 +85,24 @@ public class EmployeePayrollDBService {
         }
     }
 
-    // UC3 - retrieve employee by name
-    public List<EmployeePayrollData> getEmployeePayrollData(String name) throws EmployeePayrollException {
-        String sql = String.format("SELECT * FROM employee_payroll WHERE name = '%s'", name);
-        try (Connection connection = getConnection();
-             Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery(sql)) {
-            return getEmployeePayrollData(resultSet);
+    // Refactor UC4 - retrieve employee by name using cached PreparedStatement
+    public synchronized List<EmployeePayrollData> getEmployeePayrollData(String name) throws EmployeePayrollException {
+        try {
+            if (employeeByNameStatement == null)
+                prepareStatementForEmployeeData();
+            employeeByNameStatement.setString(1, name);
+            try (ResultSet resultSet = employeeByNameStatement.executeQuery()) {
+                return getEmployeePayrollData(resultSet);
+            }
         } catch (SQLException e) {
             throw new EmployeePayrollException("Unable to read employee " + name, RETRIEVAL_FAILED, e);
         }
+    }
+
+    private void prepareStatementForEmployeeData() throws EmployeePayrollException, SQLException {
+        cachedConnection = getConnection();
+        employeeByNameStatement = cachedConnection.prepareStatement(
+                "SELECT * FROM employee_payroll WHERE name = ?");
     }
 
     // UC4 - update salary using PreparedStatement
