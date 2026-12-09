@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.sql.PreparedStatement;
+import java.sql.Date;
+import java.time.LocalDate;
 
 import static org.example.EmployeePayrollException.ExceptionType.*;
 
@@ -115,6 +117,22 @@ public class EmployeePayrollDBService {
             return preparedStatement.executeUpdate();
         } catch (SQLException e) {
             throw new EmployeePayrollException("Unable to update salary", UPDATE_FAILED, e);
+        }
+    }
+
+    // UC5 - employees who joined in a date range
+    public List<EmployeePayrollData> getEmployeesForDateRange(LocalDate startDate, LocalDate endDate)
+            throws EmployeePayrollException {
+        String sql = "SELECT * FROM employee_payroll WHERE start BETWEEN ? AND ?";
+        try (Connection connection = getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setDate(1, Date.valueOf(startDate));
+            preparedStatement.setDate(2, Date.valueOf(endDate));
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                return getEmployeePayrollData(resultSet);
+            }
+        } catch (SQLException e) {
+            throw new EmployeePayrollException("Unable to read employees for date range", RETRIEVAL_FAILED, e);
         }
     }
 }
