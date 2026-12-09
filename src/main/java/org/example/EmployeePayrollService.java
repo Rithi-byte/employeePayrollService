@@ -2,6 +2,7 @@ package org.example;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 public class EmployeePayrollService {
     private final EmployeePayrollDBService dbService;
@@ -48,5 +49,11 @@ public class EmployeePayrollService {
     public void updateEmployeeSalaryUsingPreparedStatement(String name, double salary) throws EmployeePayrollException {
         int result = dbService.updateEmployeeDataUsingPreparedStatement(name, salary);
         applySalaryUpdate(name, salary, result);
+    }
+
+    // UC5
+    public List<EmployeePayrollData> readEmployeePayrollForDateRange(LocalDate startDate, LocalDate endDate)
+            throws EmployeePayrollException {
+        return dbService.getEmployeesForDateRange(startDate, endDate);
     }
 }
