@@ -43,4 +43,10 @@ public class EmployeePayrollService {
         List<EmployeePayrollData> dbData = dbService.getEmployeePayrollData(name);
         return !dbData.isEmpty() && dbData.get(0).equals(getEmployeePayrollData(name));
     }
+
+    // UC4
+    public void updateEmployeeSalaryUsingPreparedStatement(String name, double salary) throws EmployeePayrollException {
+        int result = dbService.updateEmployeeDataUsingPreparedStatement(name, salary);
+        applySalaryUpdate(name, salary, result);
+    }
 }

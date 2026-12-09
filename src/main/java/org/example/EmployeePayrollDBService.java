@@ -8,6 +8,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.sql.PreparedStatement;
 
 import static org.example.EmployeePayrollException.ExceptionType.*;
 
@@ -77,6 +78,19 @@ public class EmployeePayrollDBService {
             return getEmployeePayrollData(resultSet);
         } catch (SQLException e) {
             throw new EmployeePayrollException("Unable to read employee " + name, RETRIEVAL_FAILED, e);
+        }
+    }
+
+    // UC4 - update salary using PreparedStatement
+    public int updateEmployeeDataUsingPreparedStatement(String name, double salary) throws EmployeePayrollException {
+        String sql = "UPDATE employee_payroll SET salary = ? WHERE name = ?";
+        try (Connection connection = getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setDouble(1, salary);
+            preparedStatement.setString(2, name);
+            return preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            throw new EmployeePayrollException("Unable to update salary", UPDATE_FAILED, e);
         }
     }
 }
