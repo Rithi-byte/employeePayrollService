@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.sql.PreparedStatement;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.example.EmployeePayrollException.ExceptionType.*;
 
@@ -133,6 +135,22 @@ public class EmployeePayrollDBService {
             }
         } catch (SQLException e) {
             throw new EmployeePayrollException("Unable to read employees for date range", RETRIEVAL_FAILED, e);
+        }
+    }
+
+    // UC6 - SUM / AVG / MIN / MAX / COUNT grouped by gender
+    public Map<String, Double> getSalaryStatsByGender(AggregateFunction function) throws EmployeePayrollException {
+        String sql = "SELECT gender, " + function.name()
+                + "(salary) AS result FROM employee_payroll GROUP BY gender";
+        Map<String, Double> stats = new HashMap<>();
+        try (Connection connection = getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            while (resultSet.next())
+                stats.put(resultSet.getString("gender"), resultSet.getDouble("result"));
+            return stats;
+        } catch (SQLException e) {
+            throw new EmployeePayrollException("Unable to compute " + function + " by gender", RETRIEVAL_FAILED, e);
         }
     }
 }
