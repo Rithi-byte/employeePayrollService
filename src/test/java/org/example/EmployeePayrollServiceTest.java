@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import java.util.List;
 import java.time.LocalDate;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -57,5 +58,37 @@ public class EmployeePayrollServiceTest {
         List<EmployeePayrollData> list =
                 service.readEmployeePayrollForDateRange(LocalDate.of(2018, 1, 1), LocalDate.now());
         assertEquals(3, list.size());
+    }
+
+    // UC6
+    @Test
+    public void givenPayrollData_WhenSumByGender_ShouldReturnCorrectValue() throws EmployeePayrollException {
+        Map<String, Double> stats = service.readSalaryStatsByGender(AggregateFunction.SUM);
+        assertEquals(4000000.00, stats.get("M"), 0.01);
+    }
+
+    @Test
+    public void givenPayrollData_WhenAvgByGender_ShouldReturnCorrectValue() throws EmployeePayrollException {
+        Map<String, Double> stats = service.readSalaryStatsByGender(AggregateFunction.AVG);
+        assertEquals(2000000.00, stats.get("M"), 0.01);
+    }
+
+    @Test
+    public void givenPayrollData_WhenMinByGender_ShouldReturnCorrectValue() throws EmployeePayrollException {
+        Map<String, Double> stats = service.readSalaryStatsByGender(AggregateFunction.MIN);
+        assertEquals(1000000.00, stats.get("M"), 0.01);
+    }
+
+    @Test
+    public void givenPayrollData_WhenMaxByGender_ShouldReturnCorrectValue() throws EmployeePayrollException {
+        Map<String, Double> stats = service.readSalaryStatsByGender(AggregateFunction.MAX);
+        assertEquals(3000000.00, stats.get("M"), 0.01);
+    }
+
+    @Test
+    public void givenPayrollData_WhenCountByGender_ShouldReturnCorrectValue() throws EmployeePayrollException {
+        Map<String, Double> stats = service.readSalaryStatsByGender(AggregateFunction.COUNT);
+        assertEquals(2, stats.get("M"), 0.01);
+        assertEquals(1, stats.get("F"), 0.01);
     }
 }

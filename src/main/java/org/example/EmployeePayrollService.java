@@ -3,6 +3,7 @@ package org.example;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+import java.util.Map;
 
 public class EmployeePayrollService {
     private final EmployeePayrollDBService dbService;
@@ -55,5 +56,10 @@ public class EmployeePayrollService {
     public List<EmployeePayrollData> readEmployeePayrollForDateRange(LocalDate startDate, LocalDate endDate)
             throws EmployeePayrollException {
         return dbService.getEmployeesForDateRange(startDate, endDate);
+    }
+
+    // UC6
+    public Map<String, Double> readSalaryStatsByGender(AggregateFunction function) throws EmployeePayrollException {
+        return dbService.getSalaryStatsByGender(function);
     }
 }
