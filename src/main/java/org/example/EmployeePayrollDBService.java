@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.example.EmployeePayrollException.ExceptionType.*;
 
@@ -53,5 +54,29 @@ public class EmployeePayrollDBService {
                     resultSet.getDate("start").toLocalDate()));
         }
         return list;
+    }
+
+    // UC3 - update salary using Statement
+    public int updateEmployeeData(String name, double salary) throws EmployeePayrollException {
+        String sql = String.format(Locale.ROOT,
+                "UPDATE employee_payroll SET salary = %.2f WHERE name = '%s'", salary, name);
+        try (Connection connection = getConnection();
+             Statement statement = connection.createStatement()) {
+            return statement.executeUpdate(sql);
+        } catch (SQLException e) {
+            throw new EmployeePayrollException("Unable to update salary", UPDATE_FAILED, e);
+        }
+    }
+
+    // UC3 - retrieve employee by name
+    public List<EmployeePayrollData> getEmployeePayrollData(String name) throws EmployeePayrollException {
+        String sql = String.format("SELECT * FROM employee_payroll WHERE name = '%s'", name);
+        try (Connection connection = getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(sql)) {
+            return getEmployeePayrollData(resultSet);
+        } catch (SQLException e) {
+            throw new EmployeePayrollException("Unable to read employee " + name, RETRIEVAL_FAILED, e);
+        }
     }
 }
