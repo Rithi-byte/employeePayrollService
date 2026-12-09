@@ -4,6 +4,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import static org.junit.Assert.*;
 
@@ -48,5 +49,13 @@ public class EmployeePayrollServiceTest {
         } catch (EmployeePayrollException e) {
             assertEquals(EmployeePayrollException.ExceptionType.NO_SUCH_EMPLOYEE, e.getType());
         }
+    }
+
+    // UC5
+    @Test
+    public void givenDateRange_WhenRetrieved_ShouldMatchEmployeeCount() throws EmployeePayrollException {
+        List<EmployeePayrollData> list =
+                service.readEmployeePayrollForDateRange(LocalDate.of(2018, 1, 1), LocalDate.now());
+        assertEquals(3, list.size());
     }
 }
