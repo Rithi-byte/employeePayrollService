@@ -21,4 +21,12 @@ public class EmployeePayrollServiceTest {
         List<EmployeePayrollData> list = service.readEmployeePayrollData();
         assertEquals(3, list.size());
     }
+
+    // UC3
+    @Test
+    public void givenNewSalaryForEmployee_WhenUpdated_ShouldSyncWithDB() throws EmployeePayrollException {
+        service.readEmployeePayrollData();
+        service.updateEmployeeSalary("Terisa", 3000000.00);
+        assertTrue(service.checkEmployeePayrollInSyncWithDB("Terisa"));
+    }
 }
