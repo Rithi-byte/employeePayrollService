@@ -29,4 +29,24 @@ public class EmployeePayrollServiceTest {
         service.updateEmployeeSalary("Terisa", 3000000.00);
         assertTrue(service.checkEmployeePayrollInSyncWithDB("Terisa"));
     }
+
+    // UC4
+    @Test
+    public void givenNewSalaryForEmployee_WhenUpdatedUsingPreparedStatement_ShouldSyncWithDB()
+            throws EmployeePayrollException {
+        service.readEmployeePayrollData();
+        service.updateEmployeeSalaryUsingPreparedStatement("Terisa", 3000000.00);
+        assertTrue(service.checkEmployeePayrollInSyncWithDB("Terisa"));
+    }
+
+    @Test
+    public void givenUnknownEmployee_WhenUpdated_ShouldThrowNoSuchEmployee() throws EmployeePayrollException {
+        service.readEmployeePayrollData();
+        try {
+            service.updateEmployeeSalaryUsingPreparedStatement("Nobody", 100.0);
+            fail("Expected EmployeePayrollException");
+        } catch (EmployeePayrollException e) {
+            assertEquals(EmployeePayrollException.ExceptionType.NO_SUCH_EMPLOYEE, e.getType());
+        }
+    }
 }
