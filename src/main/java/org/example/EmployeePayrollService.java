@@ -8,7 +8,7 @@ public class EmployeePayrollService {
     private List<EmployeePayrollData> employeePayrollList = new ArrayList<>();
 
     public EmployeePayrollService() {
-        dbService = new EmployeePayrollDBService();
+        dbService = EmployeePayrollDBService.getInstance();
     }
 
     // UC2
