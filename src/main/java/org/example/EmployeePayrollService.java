@@ -16,4 +16,31 @@ public class EmployeePayrollService {
         employeePayrollList = dbService.readData();
         return employeePayrollList;
     }
+
+    // UC3
+    public void updateEmployeeSalary(String name, double salary) throws EmployeePayrollException {
+        int result = dbService.updateEmployeeData(name, salary);
+        applySalaryUpdate(name, salary, result);
+    }
+
+    private void applySalaryUpdate(String name, double salary, int rowsUpdated) throws EmployeePayrollException {
+        if (rowsUpdated == 0)
+            throw new EmployeePayrollException("No employee named " + name,
+                    EmployeePayrollException.ExceptionType.NO_SUCH_EMPLOYEE);
+        EmployeePayrollData data = getEmployeePayrollData(name);
+        if (data != null)
+            data.setSalary(salary);
+    }
+
+    private EmployeePayrollData getEmployeePayrollData(String name) {
+        return employeePayrollList.stream()
+                .filter(e -> e.getName().equals(name))
+                .findFirst()
+                .orElse(null);
+    }
+
+    public boolean checkEmployeePayrollInSyncWithDB(String name) throws EmployeePayrollException {
+        List<EmployeePayrollData> dbData = dbService.getEmployeePayrollData(name);
+        return !dbData.isEmpty() && dbData.get(0).equals(getEmployeePayrollData(name));
+    }
 }
